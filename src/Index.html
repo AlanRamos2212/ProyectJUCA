@@ -1,0 +1,319 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { --bg:#f6f7fb; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --brand:#0f766e; --danger:#dc2626; }
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--ink); }
+    header { background:var(--brand); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap; }
+    header h1 { margin:0; font-size:20px; }
+    header .sub { font-size:12px; opacity:.9; }
+    main { padding:16px; max-width:1280px; margin:0 auto; }
+    .grid { display:grid; gap:12px; }
+    .kpis { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-bottom:12px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
+    .kpi .n { font-size:28px; font-weight:700; }
+    .kpi .l { color:var(--muted); font-size:12px; }
+    .layout { grid-template-columns: 360px 1fr; align-items:start; }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+    label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
+    input, select, textarea { width:100%; padding:9px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; }
+    textarea { min-height:72px; resize:vertical; }
+    .row { display:flex; gap:8px; } .row > * { flex:1; }
+    button { background:var(--brand); color:#fff; border:none; padding:9px 12px; border-radius:8px; cursor:pointer; font-size:14px; }
+    button.secondary { background:#475569; }
+    button.ghost { background:#eef2f7; color:var(--ink); }
+    button.danger { background:var(--danger); }
+    button:disabled { opacity:.6; cursor:not-allowed; }
+    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; align-items:end; }
+    .toolbar .field { min-width:140px; flex:1; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { color:var(--muted); font-size:12px; }
+    tr:hover { background:#f9fafb; cursor:pointer; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; color:#fff; background:#6b7280; }
+    .sem-ROJO { background:#dc2626; } .sem-AMARILLO { background:#d97706; } .sem-VERDE { background:#16a34a; } .sem-GRIS { background:#6b7280; } .sem-AZUL { background:#0f766e; }
+    .muted { color:var(--muted); font-size:12px; }
+    .hidden { display:none; }
+    .section-title { margin:0 0 10px; font-size:16px; }
+    .detail-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:8px; }
+    .kv .k { font-size:11px; color:var(--muted); } .kv .v { font-size:13px; }
+    .list { max-height:260px; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:8px; background:#fafafa; }
+    .item { padding:8px; border-bottom:1px solid var(--line); } .item:last-child{border-bottom:none;}
+    #msg { margin:10px 0; padding:10px; border-radius:8px; display:none; }
+    #msg.ok { display:block; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
+    #msg.err { display:block; background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>JUCA · Control Operativo</h1>
+      <div class="sub">MVP — Actividades, evidencias y bitácora</div>
+    </div>
+    <div id="userInfo" class="sub">Cargando usuario...</div>
+  </header>
+  <main>
+    <div id="msg"></div>
+    <div class="grid kpis" id="kpis"></div>
+
+    <div class="grid layout">
+      <div class="card">
+        <h2 class="section-title">Nueva actividad</h2>
+        <form id="formCreate" onsubmit="createActivity(event)">
+          <label>Periodo</label><select id="periodo_id" required></select>
+          <label>Título</label><input id="titulo" required maxlength="120">
+          <label>Descripción</label><textarea id="descripcion" required></textarea>
+          <div class="row">
+            <div><label>Tipo</label><select id="tipo"></select></div>
+            <div><label>Prioridad</label><select id="prioridad"></select></div>
+          </div>
+          <div class="row">
+            <div><label>Área origen</label><input id="area_origen"></div>
+            <div><label>Solicitante</label><input id="solicitante"></div>
+          </div>
+          <label>Responsable</label><select id="responsable_id" required></select>
+          <div class="row">
+            <div><label>Fecha solicitud</label><input id="fecha_solicitud" type="date"></div>
+            <div><label>Fecha compromiso</label><input id="fecha_compromiso" type="date" required></div>
+          </div>
+          <div class="row">
+            <div><label>¿Requiere evidencia?</label><select id="requiere_evidencia"><option value="SI">SI</option><option value="NO">NO</option></select></div>
+            <div><label>Referencia externa</label><input id="referencia_externa" placeholder="SIIL/Lizard/correo/oficio"></div>
+          </div>
+          <label>Nota inicial</label><textarea id="nota_inicial"></textarea>
+          <div class="actions"><button type="submit" id="btnCreate">Guardar actividad</button></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Actividades</h2>
+        <div class="toolbar">
+          <div class="field"><label>Buscar</label><input id="f_q" placeholder="folio, título, solicitante..." oninput="debounceLoad()"></div>
+          <div class="field"><label>Estado</label><select id="f_estado" onchange="loadActivities()"><option value="">Todos</option></select></div>
+          <div class="field"><label>Prioridad</label><select id="f_prioridad" onchange="loadActivities()"><option value="">Todas</option></select></div>
+          <div class="field"><label>Responsable</label><select id="f_responsable" onchange="loadActivities()"><option value="">Todos</option></select></div>
+          <div class="field" style="max-width:120px"><label>&nbsp;</label><button class="ghost" onclick="loadActivities()">Actualizar</button></div>
+        </div>
+        <div style="overflow:auto">
+          <table>
+            <thead><tr><th>Folio</th><th>Título</th><th>Responsable</th><th>Compromiso</th><th>Estado</th><th>Sem.</th></tr></thead>
+            <tbody id="rows"><tr><td colspan="6" class="muted">Cargando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="detailCard" style="margin-top:12px; display:none;">
+      <h2 class="section-title">Detalle de actividad <span id="d_id" class="muted"></span></h2>
+      <div class="detail-grid" id="detailGrid"></div>
+
+      <div class="grid" style="grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); margin-top:12px;">
+        <div>
+          <h3 class="section-title">Cambiar estado</h3>
+          <label>Nuevo estado</label><select id="d_new_status"></select>
+          <label>Motivo / comentario (obligatorio en cancelación/reapertura/devolución)</label><textarea id="d_status_reason"></textarea>
+          <div class="actions"><button onclick="changeStatus()">Aplicar estado</button></div>
+        </div>
+        <div>
+          <h3 class="section-title">Registrar evidencia (enlace Drive)</h3>
+          <label>Nombre archivo/evidencia</label><input id="e_nombre">
+          <label>URL de Drive</label><input id="e_url" placeholder="https://drive.google.com/...">
+          <label>Tipo</label><select id="e_tipo"></select>
+          <label>Comentario</label><input id="e_comentario">
+          <div class="actions">
+            <button onclick="registerEvidence()">Registrar evidencia</button>
+            <button class="secondary" onclick="ensureFolder()">Crear/vincular carpeta</button>
+          </div>
+        </div>
+        <div>
+          <h3 class="section-title">Seguimiento / comentario</h3>
+          <label>Mensaje</label><textarea id="s_mensaje"></textarea>
+          <div class="actions"><button onclick="addSeguimiento()">Agregar comentario</button></div>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); margin-top:12px;">
+        <div><h3 class="section-title">Evidencias</h3><div id="evidencias" class="list"></div></div>
+        <div><h3 class="section-title">Seguimiento</h3><div id="seguimiento" class="list"></div></div>
+        <div><h3 class="section-title">Bitácora</h3><div id="bitacora" class="list"></div></div>
+      </div>
+    </div>
+  </main>
+
+<script>
+  var BOOT = { catalogs:{}, users:[], periods:[] };
+  var CURRENT_ID = null;
+  var LOAD_TIMER = null;
+
+  function showMsg(text, type) {
+    var el = document.getElementById('msg');
+    el.className = type || 'ok';
+    el.textContent = text;
+    el.style.display = 'block';
+    setTimeout(function(){ if (el.textContent === text) el.style.display='none'; }, 5000);
+  }
+  function errMsg(err) { showMsg((err && err.message) || String(err), 'err'); }
+  function byId(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function debounceLoad(){ clearTimeout(LOAD_TIMER); LOAD_TIMER = setTimeout(loadActivities, 350); }
+
+  function init() {
+    google.script.run.withSuccessHandler(onBoot).withFailureHandler(errMsg).getBootstrapData();
+  }
+
+  function onBoot(data) {
+    BOOT = data;
+    byId('userInfo').textContent = data.user ? (data.user.nombre + ' (' + data.user.rol + ')') : 'Usuario no registrado en CFG_Usuarios';
+    fillSelect('periodo_id', data.periods.map(function(p){ return {value:p.periodo_id, label:p.nombre}; }), true);
+    fillSelect('responsable_id', data.users.map(function(u){ return {value:u.usuario_id, label:u.nombre + ' ('+u.rol+')'}; }), true);
+    fillSelect('f_responsable', data.users.map(function(u){ return {value:u.usuario_id, label:u.nombre}; }), false, 'Todos');
+    fillCatalog('tipo', 'TIPO_ACTIVIDAD');
+    fillCatalog('prioridad', 'PRIORIDAD');
+    fillCatalog('f_estado', 'ESTADO_ACTIVIDAD', 'Todos');
+    fillCatalog('f_prioridad', 'PRIORIDAD', 'Todas');
+    fillCatalog('d_new_status', 'ESTADO_ACTIVIDAD');
+    fillCatalog('e_tipo', 'TIPO_EVIDENCIA');
+    byId('fecha_solicitud').value = new Date().toISOString().slice(0,10);
+    loadActivities();
+  }
+
+  function fillSelect(id, items, required, placeholder) {
+    var sel = byId(id); sel.innerHTML = '';
+    if (!required) { var o=document.createElement('option'); o.value=''; o.textContent=placeholder||'Seleccionar'; sel.appendChild(o); }
+    items.forEach(function(it){ var o=document.createElement('option'); o.value=it.value; o.textContent=it.label; sel.appendChild(o); });
+  }
+  function fillCatalog(id, catalog, placeholder) {
+    var items = (BOOT.catalogs[catalog] || []).map(function(c){ return {value:c.clave, label:c.etiqueta}; });
+    fillSelect(id, items, !placeholder, placeholder);
+  }
+
+  function loadActivities() {
+    var filters = {
+      q: byId('f_q').value.trim(),
+      estado: byId('f_estado').value,
+      prioridad: byId('f_prioridad').value,
+      responsable_id: byId('f_responsable').value
+    };
+    google.script.run.withSuccessHandler(renderActivities).withFailureHandler(errMsg).listActivities(filters);
+  }
+
+  function renderActivities(rows) {
+    renderKpis(rows);
+    var tb = byId('rows'); tb.innerHTML='';
+    if (!rows || !rows.length) { tb.innerHTML='<tr><td colspan="6" class="muted">Sin actividades.</td></tr>'; return; }
+    rows.forEach(function(r){
+      var tr = document.createElement('tr');
+      tr.onclick = function(){ openDetail(r.actividad_id); };
+      tr.innerHTML = '<td>'+esc(r.actividad_id)+'</td><td>'+esc(r.titulo)+'</td><td>'+esc(nameOfUser(r.responsable_id))+'</td><td>'+esc(r.fecha_compromiso)+'</td><td>'+esc(r.estado)+'</td><td><span class="badge sem-'+esc(r.semaforo||'GRIS')+'">'+esc(r.semaforo||'')+'</span></td>';
+      tb.appendChild(tr);
+    });
+  }
+
+  function nameOfUser(id) {
+    for (var i=0;i<BOOT.users.length;i++) if (BOOT.users[i].usuario_id===id) return BOOT.users[i].nombre;
+    return id || '';
+  }
+
+  function renderKpis(rows) {
+    var total = rows.length, abiertas=0, vencidas=0, revision=0, cerradas=0;
+    rows.forEach(function(r){
+      if (r.estado !== 'CERRADA' && r.estado !== 'CANCELADA') abiertas++;
+      if (r.semaforo === 'ROJO' && r.estado !== 'CERRADA' && r.estado !== 'CANCELADA') vencidas++;
+      if (r.estado === 'EN_REVISION') revision++;
+      if (r.estado === 'CERRADA') cerradas++;
+    });
+    var items = [['Total',total],['Abiertas',abiertas],['Vencidas',vencidas],['En revisión',revision],['Cerradas',cerradas]];
+    byId('kpis').innerHTML = items.map(function(it){ return '<div class="card kpi"><div class="n">'+it[1]+'</div><div class="l">'+it[0]+'</div></div>'; }).join('');
+  }
+
+  function createActivity(ev) {
+    ev.preventDefault();
+    var btn = byId('btnCreate'); btn.disabled = true;
+    var payload = {
+      periodo_id: byId('periodo_id').value, tipo: byId('tipo').value, titulo: byId('titulo').value.trim(),
+      descripcion: byId('descripcion').value.trim(), area_origen: byId('area_origen').value.trim(),
+      solicitante: byId('solicitante').value.trim(), responsable_id: byId('responsable_id').value,
+      prioridad: byId('prioridad').value, fecha_solicitud: byId('fecha_solicitud').value,
+      fecha_compromiso: byId('fecha_compromiso').value, requiere_evidencia: byId('requiere_evidencia').value,
+      referencia_externa: byId('referencia_externa').value.trim(), nota_inicial: byId('nota_inicial').value.trim()
+    };
+    google.script.run.withSuccessHandler(function(res){
+      btn.disabled = false; showMsg('Actividad creada: ' + res.actividad_id, 'ok');
+      byId('formCreate').reset(); byId('fecha_solicitud').value = new Date().toISOString().slice(0,10);
+      loadActivities(); openDetail(res.actividad_id);
+    }).withFailureHandler(function(e){ btn.disabled=false; errMsg(e); }).apiCreateActivity(payload);
+  }
+
+  function openDetail(id) {
+    CURRENT_ID = id;
+    google.script.run.withSuccessHandler(renderDetail).withFailureHandler(errMsg).getActivityDetail(id);
+  }
+
+  function renderDetail(d) {
+    byId('detailCard').style.display = 'block';
+    byId('d_id').textContent = d.actividad_id;
+    var fields = [
+      ['Título', d.titulo], ['Estado', d.estado], ['Semáforo', d.semaforo], ['Prioridad', d.prioridad],
+      ['Responsable', nameOfUser(d.responsable_id)], ['Periodo', d.periodo_id], ['Área', d.area_origen],
+      ['Solicitante', d.solicitante], ['Fecha solicitud', d.fecha_solicitud], ['Fecha compromiso', d.fecha_compromiso],
+      ['Fecha cierre', d.fecha_cierre], ['Requiere evidencia', d.requiere_evidencia],
+      ['Evidencia vigente', d.evidencia_vigente_id], ['Carpeta Drive', d.carpeta_drive_url ? '<a href="'+esc(d.carpeta_drive_url)+'" target="_blank">Abrir carpeta</a>' : ''],
+      ['Referencia externa', d.referencia_externa], ['Descripción', d.descripcion]
+    ];
+    byId('detailGrid').innerHTML = fields.map(function(f){
+      return '<div class="kv"><div class="k">'+esc(f[0])+'</div><div class="v">'+(f[0].indexOf('Carpeta')>-1 ? (f[1]||'<span class="muted">Sin carpeta</span>') : esc(f[1]))+'</div></div>';
+    }).join('');
+
+    byId('evidencias').innerHTML = (d.evidencias||[]).map(function(e){
+      return '<div class="item"><strong>v'+esc(e.version)+'</strong> '+esc(e.nombre_archivo)+' <span class="badge sem-'+(e.estado_version==='VIGENTE'?'VERDE':'GRIS')+'">'+esc(e.estado_version)+'</span><div class="muted">'+esc(e.cargado_en)+' · '+esc(nameOfUser(e.cargado_por))+'</div><div><a href="'+esc(e.drive_url)+'" target="_blank">Abrir evidencia</a></div><div class="muted">'+esc(e.comentario)+'</div></div>';
+    }).join('') || '<div class="muted">Sin evidencias.</div>';
+
+    byId('seguimiento').innerHTML = (d.seguimiento||[]).map(function(s){
+      return '<div class="item"><div>'+esc(s.mensaje)+'</div><div class="muted">'+esc(s.creado_en)+' · '+esc(nameOfUser(s.usuario_id))+' · '+esc(s.tipo)+'</div></div>';
+    }).join('') || '<div class="muted">Sin comentarios.</div>';
+
+    byId('bitacora').innerHTML = (d.bitacora||[]).map(function(b){
+      return '<div class="item"><strong>'+esc(b.accion)+'</strong> '+esc(b.campo?('('+b.campo+')'):'')+'<div class="muted">'+esc(b.fecha_evento)+' · '+esc(nameOfUser(b.usuario_id))+'</div><div class="muted">'+esc(b.valor_anterior)+' → '+esc(b.valor_nuevo)+'</div><div class="muted">'+esc(b.detalle)+'</div></div>';
+    }).join('') || '<div class="muted">Sin eventos.</div>';
+
+    byId('detailCard').scrollIntoView({behavior:'smooth'});
+  }
+
+  function changeStatus() {
+    if (!CURRENT_ID) return;
+    var payload = { actividad_id: CURRENT_ID, estado: byId('d_new_status').value, motivo: byId('d_status_reason').value.trim() };
+    google.script.run.withSuccessHandler(function(){ showMsg('Estado actualizado.', 'ok'); byId('d_status_reason').value=''; openDetail(CURRENT_ID); loadActivities(); })
+      .withFailureHandler(errMsg).apiChangeStatus(payload);
+  }
+
+  function registerEvidence() {
+    if (!CURRENT_ID) return;
+    var payload = { actividad_id: CURRENT_ID, nombre_archivo: byId('e_nombre').value.trim(), drive_url: byId('e_url').value.trim(), tipo_evidencia: byId('e_tipo').value, comentario: byId('e_comentario').value.trim() };
+    if (!payload.nombre_archivo || !payload.drive_url) { showMsg('Nombre y URL de evidencia son obligatorios.', 'err'); return; }
+    google.script.run.withSuccessHandler(function(){ showMsg('Evidencia registrada.', 'ok'); byId('e_nombre').value=''; byId('e_url').value=''; byId('e_comentario').value=''; openDetail(CURRENT_ID); loadActivities(); })
+      .withFailureHandler(errMsg).apiRegisterEvidence(payload);
+  }
+
+  function ensureFolder() {
+    if (!CURRENT_ID) return;
+    google.script.run.withSuccessHandler(function(r){ showMsg('Carpeta lista: ' + r.url, 'ok'); openDetail(CURRENT_ID); })
+      .withFailureHandler(errMsg).apiEnsureActivityFolder(CURRENT_ID);
+  }
+
+  function addSeguimiento() {
+    if (!CURRENT_ID) return;
+    var mensaje = byId('s_mensaje').value.trim();
+    if (!mensaje) { showMsg('Escribe un comentario.', 'err'); return; }
+    google.script.run.withSuccessHandler(function(){ showMsg('Comentario agregado.', 'ok'); byId('s_mensaje').value=''; openDetail(CURRENT_ID); })
+      .withFailureHandler(errMsg).apiAddSeguimiento({ actividad_id: CURRENT_ID, mensaje: mensaje, tipo:'COMENTARIO' });
+  }
+
+  init();
+</script>
+</body>
+</html>

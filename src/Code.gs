@@ -1,12 +1,7 @@
 ﻿/**
- * Puntos de entrada (Web App / API mínima).
+ * Puntos de entrada de mantenimiento (MVP).
+ * La UI web se sirve desde WebApp.gs (doGet).
  */
-
-function doGet(e) {
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true, service: 'JUCA MVP', version: '0.1.0' }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
 
 /**
  * Inicializa pestañas y encabezados en la hoja configurada.
@@ -43,26 +38,13 @@ function seedCatalogs() {
     ['TIPO_EVIDENCIA', 'CAPTURA', 'Captura', 2, 'SI', '', ''],
     ['TIPO_EVIDENCIA', 'OFICIO', 'Oficio', 3, 'SI', '', ''],
     ['TIPO_EVIDENCIA', 'CORREO_REF', 'Referencia de correo', 4, 'SI', '', ''],
-    ['TIPO_EVIDENCIA', 'OTRO', 'Otro', 5, 'SI', '', '']
+    ['TIPO_EVIDENCIA', 'OTRO', 'Otro', 5, 'SI', '', ''],
+    ['TIPO_ACTIVIDAD', 'SEGUIMIENTO', 'Seguimiento', 1, 'SI', '', ''],
+    ['TIPO_ACTIVIDAD', 'AUDITORIA', 'Auditoría', 2, 'SI', '', ''],
+    ['TIPO_ACTIVIDAD', 'MCD', 'MCD/Planeación', 3, 'SI', '', ''],
+    ['TIPO_ACTIVIDAD', 'SERVICIO', 'Servicio/Interárea', 4, 'SI', '', ''],
+    ['TIPO_ACTIVIDAD', 'OTRO', 'Otro', 5, 'SI', '', '']
   ];
   rows.forEach(function (r) { sheet.appendRow(r); });
   return { ok: true, inserted: rows.length };
-}
-
-/** Endpoint JSON mínimo para pruebas internas (POST). */
-function doPost(e) {
-  try {
-    var body = JSON.parse(e.postData.contents || '{}');
-    var action = body.action;
-    var payload = body.payload || {};
-    var result;
-    if (action === 'createActivity') result = createActivity_(payload);
-    else if (action === 'changeStatus') result = changeActivityStatus_(payload.actividad_id, payload.estado, payload);
-    else throw new Error('Acción no soportada: ' + action);
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, result: result }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
 }

@@ -46,3 +46,19 @@ Ejecutar una vez:
 ## Estado de esta base
 - Incluye: esquema, secuencias con lock, creación de actividad, transición de estados, bitácora.
 - Pendiente: UI web, gestión de evidencias Drive, dashboard, filtros, pruebas automatizadas.
+
+## 8. Desplegar Web App (MVP)
+1. En Apps Script: Deploy > New deployment > Web app.
+2. Execute as: según política (ideal: User accessing; requiere que el usuario esté en CFG_Usuarios).
+3. Access: dentro del dominio.
+4. Abrir URL y validar: carga de usuario, alta de actividad, cambio de estado, evidencia y bitácora.
+
+## 9. Pruebas mínimas del flujo
+- Crear actividad con responsable y fecha compromiso.
+- Verificar folio único y registro en `BIT_Bitacora`.
+- Cambiar estado válido (PENDIENTE -> EN_PROCESO).
+- Intentar transición inválida (debe rechazar).
+- Registrar evidencia (URL Drive) y confirmar versión vigente.
+- Enviar a revisión / validar / cerrar (validando evidencia obligatoria).
+- Cancelar una actividad con motivo.
+- Confirmar que no existe borrado físico desde UI.
