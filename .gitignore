@@ -1,0 +1,19 @@
+﻿# Office temporary files
+~$*
+*.tmp
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Logs
+*.log
+
+# Node/Python/common (future-proof)
+node_modules/
+dist/
+.env
+.env.*
+__pycache__/
+*.pyc
